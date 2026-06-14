@@ -106,7 +106,7 @@
             border: 1px solid var(--border);
             border-radius: 1rem;
             padding: 1rem;
-            width: 240px;
+            width: 260px;
             backdrop-filter: blur(8px);
             z-index: 30;
             display: none;
@@ -383,10 +383,74 @@ sudo apt install linux-xanmod-x64v3</code></pre>
                 </div>
             </div>
 
-            <!-- Sessão 4: REAPER e yabridge / JACK -->
+            <!-- Sessão 4: Wine Staging e Downgrade para versão estável -->
             <div class="section-card">
-                <h2>🎚️ 4. REAPER, JACK/PipeWire e Yabridge</h2>
-                <h3>4.1 Instalar REAPER (recomendado via site oficial)</h3>
+                <h2>🍷 4. Wine-Staging + Downgrade (versão 9.21)</h2>
+                <p>Para compatibilidade máxima com yabridge e evitar bugs de interface (como cliques não funcionando em plugins Windows), é essencial usar a versão <strong>Wine Staging 9.21</strong>. Versões mais recentes (9.22+) apresentam problemas conhecidos.</p>
+
+                <h3>4.1 Instalação inicial do WineHQ Staging</h3>
+                <pre><code># Habilite arquitetura 32-bit
+sudo dpkg --add-architecture i386
+
+# Adicione a chave do repositório
+sudo mkdir -p /etc/apt/keyrings
+sudo wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+
+# Adicione o repositório WineHQ para Trixie
+echo 'deb [signed-by=/etc/apt/keyrings/winehq-archive.key] https://dl.winehq.org/wine-builds/debian/ trixie main' | sudo tee /etc/apt/sources.list.d/winehq.list
+
+# Atualize e instale
+sudo apt update
+sudo apt install --install-recommends winehq-staging</code></pre>
+
+                <h3>4.2 Downgrade para Wine Staging 9.21 (CRÍTICO)</h3>
+                <div class="warning">
+                    ⚠️ <strong>Atenção:</strong> Este passo é obrigatório para evitar o bug de cliques em plugins Windows. O problema foi introduzido na versão 9.22 e permanece em versões posteriores.
+                </div>
+
+                <pre><code># Remova holds existentes (se houver)
+sudo apt-mark unhold winehq-staging wine-staging wine-staging-amd64 wine-staging-i386 2>/dev/null
+
+# Remova a versão atual
+sudo apt remove --purge winehq-staging wine-staging wine-staging-amd64 wine-staging-i386
+sudo apt autoremove --purge
+
+# Limpe arquivos duplicados do repositório
+sudo rm -f /etc/apt/sources.list.d/winehq-trixie.sources 2>/dev/null
+sudo rm -f /etc/apt/sources.list.d/winehq-trixie.list 2>/dev/null
+
+# Adicione o repositório novamente
+echo 'deb [signed-by=/etc/apt/keyrings/winehq-archive.key] https://dl.winehq.org/wine-builds/debian/ trixie main' | sudo tee /etc/apt/sources.list.d/winehq.list
+sudo apt update
+
+# Verifique as versões 9.21 disponíveis
+apt list -a winehq-staging | grep 9.21
+
+# Instale a versão específica 9.21 (ajuste o nome conforme saída do comando acima)
+sudo apt install -y winehq-staging=9.21~trixie-1 wine-staging=9.21~trixie-1 wine-staging-amd64=9.21~trixie-1 wine-staging-i386=9.21~trixie-1
+
+# Congele a versão para evitar atualizações acidentais
+sudo apt-mark hold winehq-staging wine-staging wine-staging-amd64 wine-staging-i386
+
+# Verifique a versão instalada
+wine --version
+# Deve mostrar: wine-9.21 (Staging)</code></pre>
+
+                <div class="tip">
+                    💡 <strong>Solução alternativa se a 9.21 não estiver mais no repositório:</strong> Use os arquivos .deb baixados manualmente:
+                    <code>cd ~/Downloads && sudo dpkg -i wine-staging_9.21-*.deb winehq-staging_9.21-*.deb</code>
+                </div>
+
+                <h3>4.3 Instalar Winetricks</h3>
+                <pre><code>sudo apt install winetricks
+# Opcional: instale DXVK para melhor performance gráfica
+winetricks dxvk</code></pre>
+            </div>
+
+            <!-- Sessão 5: REAPER, yabridge e JACK -->
+            <div class="section-card">
+                <h2>🎚️ 5. REAPER, JACK/PipeWire e Yabridge</h2>
+                <h3>5.1 Instalar REAPER (recomendado via site oficial)</h3>
                 <pre><code>cd ~/Downloads
 wget https://www.reaper.fm/files/7.x/reaper774_linux_x86_64.tar.xz
 tar -xf reaper774_linux_x86_64.tar.xz
@@ -394,48 +458,102 @@ cd reaper_linux_x86_64
 ./install-reaper.sh</code></pre>
                 <p>Escolha a instalação para o usuário (opção 1).</p>
 
-                <h3>4.2 Instalar suporte JACK no PipeWire e QjackCtl</h3>
+                <h3>5.2 Instalar suporte JACK no PipeWire e QjackCtl</h3>
                 <pre><code>sudo apt install pipewire-jack qjackctl</code></pre>
                 <div class="warning">
                     ⚠️ <strong>Importante:</strong> O REAPER precisa do servidor JACK ativo. Use o QjackCtl para iniciar o JACK (via PipeWire). Nunca inicie o servidor jackd tradicional, apenas garanta que o PipeWire-Jack esteja rodando. Marque "Auto-connect" nas preferências de áudio do REAPER.
                 </div>
 
-                <h3>4.3 Yabridge: plugins Windows no Linux</h3>
+                <h3>5.3 Yabridge: plugins Windows no Linux</h3>
                 <pre><code># Baixe a última release do yabridge do GitHub
 wget https://github.com/robbert-vdh/yabridge/releases/download/5.1.1/yabridge-5.1.1.tar.gz
 tar -xzf yabridge-5.1.1.tar.gz -C ~/.local/share/
 echo 'export PATH="$PATH:$HOME/.local/share/yabridge"' >> ~/.bashrc
 source ~/.bashrc
+
 # Adicione pastas de VST e sincronize
 yabridgectl add "$HOME/.wine/drive_c/Program Files/Steinberg/VstPlugins"
+yabridgectl add "$HOME/.wine/drive_c/Program Files/Common Files/VST3"
+yabridgectl add "$HOME/.wine/drive_c/Program Files/Common Files/CLAP"
 yabridgectl sync</code></pre>
             </div>
 
-            <!-- Sessão 5: Neural Amp Modeler -->
+            <!-- Sessão 6: Neural Amp Modeler (NAM) - Versão Windows via yabridge -->
             <div class="section-card">
-                <h2>🎸 5. Neural Amp Modeler (NAM) – amplificador virtual</h2>
-                <p>Vamos instalar a versão nativa LV2 (sem GUI) + recomendação do LSP IR loader. Para interface gráfica, use o fork do brummer10 (disponível no GitHub).</p>
-                <h3>5.1 Instalar NAM nativo (Mike Oliphant)</h3>
+                <h2>🎸 6. Neural Amp Modeler (NAM) via yabridge</h2>
+                <p>O Neural Amp Modeler é a principal ferramenta para captura de amplificadores de guitarra. A versão Windows possui interface gráfica completa e funciona perfeitamente via yabridge.</p>
+
+                <h3>6.1 Download do NAM Windows</h3>
+                <p>Acesse o site oficial do NAM: <a href="https://www.neuralampmodeler.com/users" target="_blank">https://www.neuralampmodeler.com/users</a> e baixe a versão Windows (arquivo .exe).</p>
+
+                <h3>6.2 Instalação do NAM via Wine</h3>
+                <pre><code># Navegue até a pasta de Downloads
+cd ~/Downloads
+
+# Execute o instalador do NAM com Wine (substitua pelo nome exato do arquivo)
+wine NeuralAmpModeler_*.exe
+
+# Siga as instruções do instalador:
+# - Aceite os termos
+# - Mantenha o diretório padrão (C:\Program Files\Steinberg\VstPlugins)
+# - Complete a instalação</code></pre>
+
+                <h3>6.3 Sincronizar com yabridge</h3>
+                <pre><code># Adicione o diretório do NAM se não estiver configurado
+yabridgectl add "$HOME/.wine/drive_c/Program Files/Steinberg/VstPlugins"
+
+# Sincronize para criar os wrappers
+yabridgectl sync
+
+# Verifique se o NAM foi detectado
+yabridgectl status</code></pre>
+
+                <h3>6.4 Usando o NAM no REAPER</h3>
+                <ol>
+                    <li>Abra o REAPER</li>
+                    <li>Vá em <strong>Options → Preferences → Plug-ins → VST</strong></li>
+                    <li>Adicione o caminho: <code>/home/seu_usuario/.vst/yabridge</code></li>
+                    <li>Clique em <strong>Clear cache/re-scan</strong></li>
+                    <li>Na track da guitarra, clique em <strong>FX</strong> e procure por <strong>Neural Amp Modeler</strong></li>
+                    <li>A interface gráfica do NAM abrirá normalmente - arraste um arquivo <code>.nam</code> para carregar o modelo</li>
+                </ol>
+
+                <div class="tip">
+                    💡 <strong>Dica importante:</strong> Se os cliques não funcionarem na interface do NAM, você provavelmente não fez o downgrade do Wine para a versão 9.21. Volte à seção 4.2 e siga os passos de downgrade.
+                </div>
+
+                <div class="warning">
+                    ⚠️ <strong>Solução de problemas:</strong> Se o NAM não aparecer na lista de plugins após a sincronização, execute:
+                    <code>yabridgectl sync --verbose</code> para ver detalhes da detecção.
+                </div>
+            </div>
+
+            <!-- Sessão 7: Versão nativa NAM LV2 (alternativa sem GUI) -->
+            <div class="section-card">
+                <h2>🔊 7. NAM Nativo LV2 (Alternativa sem interface)</h2>
+                <p>Caso prefira uma versão nativa (sem Wine), existe o plugin LV2 do Mike Oliphant. Porém, ele não possui interface gráfica - os modelos são carregados via parâmetros.</p>
+
                 <pre><code>cd ~/Downloads
 wget https://github.com/mikeoliphant/neural-amp-modeler-lv2/releases/download/v0.2.0/neural_amp_modeler_lv2_linux_x64v3.tgz
 tar -xzf neural_amp_modeler_lv2_linux_x64v3.tgz
 mkdir -p ~/.lv2
 cp -r neural_amp_modeler.lv2 ~/.lv2/</code></pre>
-                <p>Após copiar, reabra o REAPER e escaneie plugins.</p>
-                <h3>5.2 Como carregar modelos .nam no REAPER (sem GUI)</h3>
+
+                <h3>7.1 Como carregar modelos no NAM LV2 (sem GUI)</h3>
                 <ol>
-                    <li>Insira o plugin "Neural Amp Modeler (Mike Oliphant)" na track.</li>
-                    <li>Clique em <strong>Param</strong> → "Show track envelope" → "Model".</li>
-                    <li>Clique com botão direito no controle recém-criado → "Load File" e selecione seu arquivo <code>.nam</code>.</li>
+                    <li>Insira o plugin "Neural Amp Modeler (Mike Oliphant)" na track</li>
+                    <li>Clique em <strong>Param</strong> → "Show track envelope" → "Model"</li>
+                    <li>Clique com botão direito no controle criado → "Load File"</li>
+                    <li>Selecione seu arquivo <code>.nam</code></li>
                 </ol>
                 <div class="tip">
                     💡 Os arquivos <code>.nam</code> (capturas de amplificadores) podem ser baixados no <a href="https://tonehunt.org" target="_blank">ToneHunt.org</a>.
                 </div>
             </div>
 
-            <!-- Sessão 6: Loader de IR (Caixa) LSP -->
+            <!-- Sessão 8: Loader de IR (Caixa) LSP -->
             <div class="section-card">
-                <h2>🔊 6. Loader de Resposta Impulsiva (IR) – LSP Impulse Responses Stereo</h2>
+                <h2>🔊 8. Loader de Resposta Impulsiva (IR) – LSP Impulse Responses Stereo</h2>
                 <p>Para completar o som do amplificador, você precisa de uma simulação de caixa (cabinet). O plugin LSP é perfeito.</p>
                 <pre><code>sudo apt update
 sudo apt install lsp-plugins-lv2</code></pre>
@@ -445,49 +563,38 @@ sudo apt install lsp-plugins-lv2</code></pre>
                 </div>
             </div>
 
-            <!-- Sessão 7: Wine e winetricks -->
+            <!-- Sessão 9: Resolução de problemas -->
             <div class="section-card">
-                <h2>🍷 7. Wine-Staging + Winetricks (para yabridge/plugins Windows)</h2>
-                <p>Adicione a arquitetura i386 e instale o Wine do repositório oficial WineHQ (versão staging).</p>
-                <pre><code>sudo dpkg --add-architecture i386
-sudo mkdir -pm755 /etc/apt/keyrings
-sudo wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
-sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/debian/dists/trixie/winehq-trixie.sources
-sudo apt update
-sudo apt install --install-recommends winehq-staging</code></pre>
-                <p>Para winetricks, ative o repositório <strong>contrib</strong> no <code>/etc/apt/sources.list</code>:</p>
-                <pre><code># Exemplo: altere as linhas do trixie adicionando "contrib"
-deb http://deb.debian.org/debian trixie main contrib
-deb http://deb.debian.org/debian trixie-updates main contrib
-sudo apt update
-sudo apt install winetricks</code></pre>
-                <p>Instale DXVK opcional: <code>winetricks dxvk</code></p>
-            </div>
+                <h2>🛠️ 9. Resolução de problemas comuns</h2>
+                
+                <h3>❌ Cliques não funcionam nos plugins Windows (NAM/Gateway)</h3>
+                <p><strong>Causa:</strong> Bug introduzido no Wine 9.22 e presente em versões posteriores.</p>
+                <p><strong>Solução:</strong> Faça o downgrade para Wine Staging 9.21 conforme seção 4.2 deste guia.</p>
 
-            <!-- Sessão 8: Resolução de problemas -->
-            <div class="section-card">
-                <h2>🛠️ 8. Resolução de problemas comuns</h2>
                 <h3>❌ "JACK: error creating client"</h3>
                 <p>Certifique-se que o <code>pipewire-jack</code> está instalado e que o servidor JACK está ativo. Use o <strong>QjackCtl</strong> para visualizar conexões e garantir que o PipeWire-Jack esteja respondendo.</p>
                 
                 <h3>❌ Plugin NAM não aparece no REAPER</h3>
-                <p>Verifique se a pasta <code>~/.lv2/neural_amp_modeler.lv2/</code> existe e contém <code>manifest.ttl</code> e <code>.so</code>. Depois, no REAPER vá em Preferences → VST → adicione o caminho <code>/home/seu_user/.lv2</code> e clique em "Clear cache/re-scan".</p>
+                <p>Verifique se a sincronização do yabridge foi bem-sucedida: <code>yabridgectl status</code>. Se o NAM Windows estiver instalado, deve aparecer na lista.</p>
 
                 <h3>❌ Sem áudio ou estalos (xruns)</h3>
                 <p>Aumente o quantum no arquivo de configuração do PipeWire (ex: 256) e verifique se os parâmetros de kernel foram aplicados (<code>cat /proc/cmdline</code>).</p>
 
                 <h3>❌ Kernel Liquorix não inicializa (Secure Boot)</h3>
                 <p>Desabilite o Secure Boot na BIOS/UEFI. Kernels otimizados geralmente não são assinados.</p>
+
+                <h3>❌ yabridgectl: comando não encontrado</h3>
+                <p>Adicione o yabridge ao PATH ou use o caminho completo: <code>~/.local/share/yabridge/yabridgectl sync</code></p>
             </div>
 
-            <!-- Sessão 9: Fluxo final na prática -->
+            <!-- Sessão 10: Fluxo final na prática -->
             <div class="section-card">
-                <h2>🎛️ 9. Fluxo de trabalho final (REAPER + NAM + IR)</h2>
+                <h2>🎛️ 10. Fluxo de trabalho final (REAPER + NAM + IR)</h2>
                 <ol>
                     <li>Conecte sua guitarra à interface de áudio (ou entrada direta).</li>
                     <li>Abra o QjackCtl (inicie o servidor JACK via PipeWire).</li>
                     <li>Abra o REAPER → Preferences → Audio → Device → Audio system: JACK, marque "Auto-connect".</li>
-                    <li>Nova track: Insira o efeito <strong>Neural Amp Modeler</strong> → carregue o arquivo <code>.nam</code>.</li>
+                    <li>Nova track: Insira o efeito <strong>Neural Amp Modeler (Windows via yabridge)</strong> → arraste o arquivo <code>.nam</code> na interface.</li>
                     <li>Logo abaixo, insira <strong>LSP Impulse Responses Stereo</strong> → carregue o arquivo <code>.wav</code> IR de cabinet.</li>
                     <li>Ajuste ganhos e toque! Você terá latência ultrabaixa e timbre profissional.</li>
                 </ol>
@@ -496,24 +603,26 @@ sudo apt install winetricks</code></pre>
                 </div>
             </div>
 
-            <!-- Sessão 10: Recursos e links úteis -->
+            <!-- Sessão 11: Recursos e links úteis -->
             <div class="section-card">
-                <h2>📚 10. Recursos e links úteis</h2>
+                <h2>📚 11. Recursos e links úteis</h2>
                 <ul>
                     <li><a href="https://reaper.fm" target="_blank">REAPER - DAW profissional</a></li>
                     <li><a href="https://github.com/robbert-vdh/yabridge" target="_blank">Yabridge - Plugins Windows no Linux</a></li>
                     <li><a href="https://tonehunt.org" target="_blank">ToneHunt - Capturas NAM e IRs gratuitos</a></li>
-                    <li><a href="https://github.com/mikeoliphant/neural-amp-modeler-lv2" target="_blank">NAM LV2 (Mike Oliphant)</a></li>
+                    <li><a href="https://www.neuralampmodeler.com/users" target="_blank">Neural Amp Modeler - Download oficial (Windows/Mac/Linux)</a></li>
+                    <li><a href="https://github.com/mikeoliphant/neural-amp-modeler-lv2" target="_blank">NAM LV2 (Mike Oliphant) - Versão nativa sem GUI</a></li>
                     <li><a href="https://lsp-plug.in/" target="_blank">LSP Plugins - Convolver, EQs e dinâmicos</a></li>
-                    <li><a href="https://github.com/brummer10/neural-amp-modeler-ui" target="_blank">NAM com interface gráfica (brummer10)</a></li>
+                    <li><a href="https://github.com/brummer10/neural-amp-modeler-ui" target="_blank">NAM com interface gráfica (brummer10) - Alternativa nativa</a></li>
                     <li><a href="https://liquorix.net" target="_blank">Kernel Liquorix - Baixa latência para multimídia</a></li>
                     <li><a href="https://xanmod.org" target="_blank">Kernel XanMod - Performance para estações de trabalho</a></li>
+                    <li><a href="https://dl.winehq.org/wine-builds/debian/dists/trixie/" target="_blank">WineHQ para Debian Trixie - Versões disponíveis</a></li>
                 </ul>
             </div>
         </div>
 
         <div class="footer">
-            <p>📄 Guia gerado a partir da experiência prática com Debian 13 (Trixie) | PipeWire + REAPER + Neural Amp Modeler + Kernel Liquorix<br>
+            <p>📄 Guia gerado a partir da experiência prática com Debian 13 (Trixie) | PipeWire + REAPER + Neural Amp Modeler (yabridge) + Kernel Liquorix<br>
             Sinta-se livre para adaptar e compartilhar. 🌟</p>
             <p style="margin-top: 1rem;">✨ <strong>Setup completo para guitarristas e produtores no Linux</strong> ✨</p>
         </div>
@@ -525,10 +634,11 @@ sudo apt install winetricks</code></pre>
             <li><a href="#">📌 Visão geral</a></li>
             <li><a href="#">⚙️ Otimizações de latência</a></li>
             <li><a href="#">🚀 Kernel otimizado</a></li>
+            <li><a href="#">🍷 Wine + Downgrade 9.21</a></li>
             <li><a href="#">🎚️ REAPER + yabridge</a></li>
-            <li><a href="#">🎸 Neural Amp Modeler</a></li>
+            <li><a href="#">🎸 NAM via yabridge</a></li>
+            <li><a href="#">🔊 NAM nativo LV2</a></li>
             <li><a href="#">🔊 Loader IR (LSP)</a></li>
-            <li><a href="#">🍷 Wine e winetricks</a></li>
             <li><a href="#">🛠️ Resolução de problemas</a></li>
             <li><a href="#">🎛️ Fluxo final</a></li>
             <li><a href="#">📚 Recursos externos</a></li>
