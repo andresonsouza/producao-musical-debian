@@ -4,9 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Estúdio Debian 13: Produção Musical com Baixa Latência</title>
-    <meta name="description" content="Guia completo para configurar o Debian 13 (Trixie) para produção musical com baixíssima latência, incluindo REAPER, Neural Amp Modeler, plugins e otimizações de áudio.">
+    <meta name="description" content="Guia completo para configurar o Debian 13 (Trixie) para produção musical com baixíssima latência, incluindo REAPER, Neural Amp Modeler, kernel Liquorix/XanMod, plugins e otimizações de áudio.">
     <meta name="author" content="Seu Nome">
-    <!-- Favicon (opcional) -->
     <link rel="icon" type="image/svg+xml" href="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/music.svg">
     <style>
         :root {
@@ -38,7 +37,6 @@
             scroll-behavior: smooth;
         }
 
-        /* Animated background effect */
         body::before {
             content: "";
             position: fixed;
@@ -57,7 +55,6 @@
             padding: 0 1.5rem;
         }
 
-        /* Header / Hero */
         .hero {
             padding: 4rem 0 2rem;
             text-align: center;
@@ -100,7 +97,6 @@
             color: var(--text-secondary);
         }
 
-        /* Navegação lateral direita (TOC) */
         .toc {
             position: fixed;
             right: 1.5rem;
@@ -155,7 +151,6 @@
             color: var(--accent);
         }
 
-        /* Cards / seções */
         .section-card {
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -215,11 +210,6 @@
             color: #cbd5e6;
             background: none;
             padding: 0;
-        }
-
-        .command-block {
-            background: #0b1120;
-            border-left: 3px solid var(--accent);
         }
 
         .tip {
@@ -291,36 +281,19 @@
                 font-size: 1.5rem;
             }
         }
-
-        button.copy-btn {
-            float: right;
-            background: #334155;
-            border: none;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.7rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        button.copy-btn:hover {
-            background: var(--accent);
-        }
-        .code-header {
-            position: relative;
-        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="hero">
             <h1>🎛️ Debian 13: Produção Musical Profissional</h1>
-            <p>Configuração completa para baixíssima latência, REAPER, Neural Amp Modeler, plugins LV2 e otimizações de áudio com PipeWire + JACK.</p>
+            <p>Configuração completa para baixíssima latência, REAPER, Neural Amp Modeler, kernel Liquorix/XanMod, plugins LV2 e otimizações de áudio com PipeWire + JACK.</p>
             <div class="badge-container">
                 <span class="badge">🐧 Debian 13 Trixie</span>
                 <span class="badge">⚡ Latência ~2.6ms</span>
                 <span class="badge">🎸 Neural Amp Modeler</span>
                 <span class="badge">🎚️ REAPER + yabridge</span>
+                <span class="badge">🚀 Kernel Liquorix/XanMod</span>
             </div>
         </div>
 
@@ -328,9 +301,9 @@
             <!-- Sessão 1: Visão Geral -->
             <div class="section-card">
                 <h2>📌 1. Visão geral do setup</h2>
-                <p>Este guia foi testado em um <strong>Debian GNU/Linux 13 (Trixie)</strong> com KDE Plasma, kernel 6.12 e PipeWire. Ideal para guitarristas, produtores e músicos que desejam latência ultrabaixa + plugins Windows via yabridge. Abordamos desde ajustes de kernel, configuração do PipeWire, instalação do REAPER, plugins NAM e loaders de IR (LSP Impulse Responses).</p>
+                <p>Este guia foi testado em um <strong>Debian GNU/Linux 13 (Trixie)</strong> com KDE Plasma, kernel 6.12 e PipeWire. Ideal para guitarristas, produtores e músicos que desejam latência ultrabaixa + plugins Windows via yabridge. Abrangemos desde ajustes de kernel, configuração do PipeWire, instalação do REAPER, plugins NAM e loaders de IR (LSP Impulse Responses).</p>
                 <div class="tip">
-                    💡 <strong>Hardware utilizado:</strong> Intel i7-9750H, 16GB RAM, gráficos Intel UHD + NVIDIA, placa de som integrada. O procedimento funciona em qualquer notebook/desktop com Debian 13.
+                    💡 <strong>Hardware utilizado:</strong> Intel i7-9750H, 16GB RAM, gráficos Intel UHD + NVIDIA. O procedimento funciona em qualquer notebook/desktop com Debian 13.
                 </div>
             </div>
 
@@ -375,10 +348,45 @@ context.modules = [
                 </div>
             </div>
 
-            <!-- Sessão 3: REAPER e yabridge / JACK -->
+            <!-- Sessão 3: Kernel Otimizado (Liquorix / XanMod) -->
             <div class="section-card">
-                <h2>🎚️ 3. REAPER, JACK/PipeWire e Yabridge</h2>
-                <h3>3.1 Instalar REAPER (recomendado via site oficial)</h3>
+                <h2>🚀 3. Kernel de Baixa Latência (Liquorix ou XanMod)</h2>
+                <p>Para máxima performance em áudio, é altamente recomendado substituir o kernel padrão do Debian por um kernel otimizado para tarefas multimídia e tempo real. Abaixo, duas excelentes opções.</p>
+
+                <h3>3.1 Kernel Liquorix (Recomendado para áudio profissional)</h3>
+                <p>O Liquorix é um kernel projetado para baixa latência e alta responsividade, ideal para estações de trabalho de áudio. Use o script oficial (funciona perfeitamente no Debian 13):</p>
+                <pre><code>curl -s 'https://liquorix.net/install-liquorix.sh' | sudo bash</code></pre>
+                <p>Após a instalação, reinicie: <code>sudo reboot</code> e verifique com <code>uname -r</code> (deve mostrar "liquorix" na saída).</p>
+                <div class="warning">
+                    ⚠️ <strong>Importante:</strong> Se o Secure Boot estiver ativo na BIOS, desabilite-o, pois o Liquorix não é assinado digitalmente.
+                </div>
+
+                <h3>3.2 Kernel XanMod (Alternativa igualmente performática)</h3>
+                <p>O XanMod é outro kernel otimizado, com repositório pronto para Debian 13. Para instalar a versão otimizada para CPUs modernas (x86-64-v3, ideal para Intel i7-9750H):</p>
+                <pre><code>wget -qO - https://dl.xanmod.org/gpg.key | sudo apt-key add -
+echo 'deb http://deb.xanmod.org releases main' | sudo tee /etc/apt/sources.list.d/xanmod-kernel.list
+sudo apt update
+sudo apt install linux-xanmod-x64v3</code></pre>
+                <p>Após a instalação, reinicie e verifique com <code>uname -r</code>.</p>
+
+                <h3>3.3 Comparativo e recomendações pós-instalação</h3>
+                <table>
+                    <tr><th>Característica</th><th>Kernel Padrão</th><th>Kernel Liquorix</th><th>Kernel XanMod</th></tr>
+                    <tr><td>Latência</td><td>Baixa (genérica)</td><td>Muito baixa</td><td>Muito baixa</td></tr>
+                    <tr><td>Otimizações áudio</td><td>Parciais</td><td>Completas (PDS/BMQ)</td><td>Completas (BMQ)</td></tr>
+                    <tr><td>Facilidade Debian 13</td><td>✅ Já instalado</td><td>✅ Script funcional</td><td>✅ Repositório pronto</td></tr>
+                    <tr><td>Responsividade em tempo real</td><td>Boa</td><td>Excelente</td><td>Excelente</td></tr>
+                </table>
+
+                <div class="tip">
+                    💡 <strong>Verificação obrigatória:</strong> Após instalar o kernel otimizado, certifique-se de que os parâmetros de linha de comando do GRUB ainda contêm as otimizações de áudio (threadirqs, preempt=full, performance). Edite <code>/etc/default/grub</code> novamente se necessário e execute <code>sudo update-grub</code>.
+                </div>
+            </div>
+
+            <!-- Sessão 4: REAPER e yabridge / JACK -->
+            <div class="section-card">
+                <h2>🎚️ 4. REAPER, JACK/PipeWire e Yabridge</h2>
+                <h3>4.1 Instalar REAPER (recomendado via site oficial)</h3>
                 <pre><code>cd ~/Downloads
 wget https://www.reaper.fm/files/7.x/reaper774_linux_x86_64.tar.xz
 tar -xf reaper774_linux_x86_64.tar.xz
@@ -386,13 +394,13 @@ cd reaper_linux_x86_64
 ./install-reaper.sh</code></pre>
                 <p>Escolha a instalação para o usuário (opção 1).</p>
 
-                <h3>3.2 Instalar suporte JACK no PipeWire e QjackCtl</h3>
+                <h3>4.2 Instalar suporte JACK no PipeWire e QjackCtl</h3>
                 <pre><code>sudo apt install pipewire-jack qjackctl</code></pre>
                 <div class="warning">
                     ⚠️ <strong>Importante:</strong> O REAPER precisa do servidor JACK ativo. Use o QjackCtl para iniciar o JACK (via PipeWire). Nunca inicie o servidor jackd tradicional, apenas garanta que o PipeWire-Jack esteja rodando. Marque "Auto-connect" nas preferências de áudio do REAPER.
                 </div>
 
-                <h3>3.3 Yabridge: plugins Windows no Linux</h3>
+                <h3>4.3 Yabridge: plugins Windows no Linux</h3>
                 <pre><code># Baixe a última release do yabridge do GitHub
 wget https://github.com/robbert-vdh/yabridge/releases/download/5.1.1/yabridge-5.1.1.tar.gz
 tar -xzf yabridge-5.1.1.tar.gz -C ~/.local/share/
@@ -403,18 +411,18 @@ yabridgectl add "$HOME/.wine/drive_c/Program Files/Steinberg/VstPlugins"
 yabridgectl sync</code></pre>
             </div>
 
-            <!-- Sessão 4: Neural Amp Modeler -->
+            <!-- Sessão 5: Neural Amp Modeler -->
             <div class="section-card">
-                <h2>🎸 4. Neural Amp Modeler (NAM) – amplificador virtual</h2>
+                <h2>🎸 5. Neural Amp Modeler (NAM) – amplificador virtual</h2>
                 <p>Vamos instalar a versão nativa LV2 (sem GUI) + recomendação do LSP IR loader. Para interface gráfica, use o fork do brummer10 (disponível no GitHub).</p>
-                <h3>4.1 Instalar NAM nativo (Mike Oliphant)</h3>
+                <h3>5.1 Instalar NAM nativo (Mike Oliphant)</h3>
                 <pre><code>cd ~/Downloads
 wget https://github.com/mikeoliphant/neural-amp-modeler-lv2/releases/download/v0.2.0/neural_amp_modeler_lv2_linux_x64v3.tgz
 tar -xzf neural_amp_modeler_lv2_linux_x64v3.tgz
 mkdir -p ~/.lv2
 cp -r neural_amp_modeler.lv2 ~/.lv2/</code></pre>
                 <p>Após copiar, reabra o REAPER e escaneie plugins.</p>
-                <h3>4.2 Como carregar modelos .nam no REAPER (sem GUI)</h3>
+                <h3>5.2 Como carregar modelos .nam no REAPER (sem GUI)</h3>
                 <ol>
                     <li>Insira o plugin "Neural Amp Modeler (Mike Oliphant)" na track.</li>
                     <li>Clique em <strong>Param</strong> → "Show track envelope" → "Model".</li>
@@ -425,9 +433,9 @@ cp -r neural_amp_modeler.lv2 ~/.lv2/</code></pre>
                 </div>
             </div>
 
-            <!-- Sessão 5: Loader de IR (Caixa) LSP -->
+            <!-- Sessão 6: Loader de IR (Caixa) LSP -->
             <div class="section-card">
-                <h2>🔊 5. Loader de Resposta Impulsiva (IR) – LSP Impulse Responses Stereo</h2>
+                <h2>🔊 6. Loader de Resposta Impulsiva (IR) – LSP Impulse Responses Stereo</h2>
                 <p>Para completar o som do amplificador, você precisa de uma simulação de caixa (cabinet). O plugin LSP é perfeito.</p>
                 <pre><code>sudo apt update
 sudo apt install lsp-plugins-lv2</code></pre>
@@ -437,9 +445,9 @@ sudo apt install lsp-plugins-lv2</code></pre>
                 </div>
             </div>
 
-            <!-- Sessão 6: Wine e winetricks -->
+            <!-- Sessão 7: Wine e winetricks -->
             <div class="section-card">
-                <h2>🍷 6. Wine-Staging + Winetricks (para yabridge/plugins Windows)</h2>
+                <h2>🍷 7. Wine-Staging + Winetricks (para yabridge/plugins Windows)</h2>
                 <p>Adicione a arquitetura i386 e instale o Wine do repositório oficial WineHQ (versão staging).</p>
                 <pre><code>sudo dpkg --add-architecture i386
 sudo mkdir -pm755 /etc/apt/keyrings
@@ -456,9 +464,9 @@ sudo apt install winetricks</code></pre>
                 <p>Instale DXVK opcional: <code>winetricks dxvk</code></p>
             </div>
 
-            <!-- Sessão 7: FAQ e resolução de problemas comuns -->
+            <!-- Sessão 8: Resolução de problemas -->
             <div class="section-card">
-                <h2>🛠️ 7. Resolução de problemas comuns</h2>
+                <h2>🛠️ 8. Resolução de problemas comuns</h2>
                 <h3>❌ "JACK: error creating client"</h3>
                 <p>Certifique-se que o <code>pipewire-jack</code> está instalado e que o servidor JACK está ativo. Use o <strong>QjackCtl</strong> para visualizar conexões e garantir que o PipeWire-Jack esteja respondendo.</p>
                 
@@ -468,13 +476,13 @@ sudo apt install winetricks</code></pre>
                 <h3>❌ Sem áudio ou estalos (xruns)</h3>
                 <p>Aumente o quantum no arquivo de configuração do PipeWire (ex: 256) e verifique se os parâmetros de kernel foram aplicados (<code>cat /proc/cmdline</code>).</p>
 
-                <h3>❌ winetricks: comando não encontrado</h3>
-                <p>Habilite o repositório contrib no Debian (como mostrado na seção 6).</p>
+                <h3>❌ Kernel Liquorix não inicializa (Secure Boot)</h3>
+                <p>Desabilite o Secure Boot na BIOS/UEFI. Kernels otimizados geralmente não são assinados.</p>
             </div>
 
-            <!-- Sessão 8: Fluxo final na prática -->
+            <!-- Sessão 9: Fluxo final na prática -->
             <div class="section-card">
-                <h2>🎛️ 8. Fluxo de trabalho final (REAPER + NAM + IR)</h2>
+                <h2>🎛️ 9. Fluxo de trabalho final (REAPER + NAM + IR)</h2>
                 <ol>
                     <li>Conecte sua guitarra à interface de áudio (ou entrada direta).</li>
                     <li>Abra o QjackCtl (inicie o servidor JACK via PipeWire).</li>
@@ -488,9 +496,9 @@ sudo apt install winetricks</code></pre>
                 </div>
             </div>
 
-            <!-- Sessão 9: Recursos e links úteis -->
+            <!-- Sessão 10: Recursos e links úteis -->
             <div class="section-card">
-                <h2>📚 9. Recursos e links úteis</h2>
+                <h2>📚 10. Recursos e links úteis</h2>
                 <ul>
                     <li><a href="https://reaper.fm" target="_blank">REAPER - DAW profissional</a></li>
                     <li><a href="https://github.com/robbert-vdh/yabridge" target="_blank">Yabridge - Plugins Windows no Linux</a></li>
@@ -498,23 +506,25 @@ sudo apt install winetricks</code></pre>
                     <li><a href="https://github.com/mikeoliphant/neural-amp-modeler-lv2" target="_blank">NAM LV2 (Mike Oliphant)</a></li>
                     <li><a href="https://lsp-plug.in/" target="_blank">LSP Plugins - Convolver, EQs e dinâmicos</a></li>
                     <li><a href="https://github.com/brummer10/neural-amp-modeler-ui" target="_blank">NAM com interface gráfica (brummer10)</a></li>
+                    <li><a href="https://liquorix.net" target="_blank">Kernel Liquorix - Baixa latência para multimídia</a></li>
+                    <li><a href="https://xanmod.org" target="_blank">Kernel XanMod - Performance para estações de trabalho</a></li>
                 </ul>
             </div>
         </div>
 
         <div class="footer">
-            <p>📄 Guia gerado a partir da experiência prática com Debian 13 (Trixie) | PipeWire + REAPER + Neural Amp Modeler<br>
+            <p>📄 Guia gerado a partir da experiência prática com Debian 13 (Trixie) | PipeWire + REAPER + Neural Amp Modeler + Kernel Liquorix<br>
             Sinta-se livre para adaptar e compartilhar. 🌟</p>
             <p style="margin-top: 1rem;">✨ <strong>Setup completo para guitarristas e produtores no Linux</strong> ✨</p>
         </div>
     </div>
 
-    <!-- Tabela de conteúdo lateral (TOC) -->
     <div class="toc">
         <h3>Neste guia</h3>
         <ul>
             <li><a href="#">📌 Visão geral</a></li>
             <li><a href="#">⚙️ Otimizações de latência</a></li>
+            <li><a href="#">🚀 Kernel otimizado</a></li>
             <li><a href="#">🎚️ REAPER + yabridge</a></li>
             <li><a href="#">🎸 Neural Amp Modeler</a></li>
             <li><a href="#">🔊 Loader IR (LSP)</a></li>
@@ -524,38 +534,5 @@ sudo apt install winetricks</code></pre>
             <li><a href="#">📚 Recursos externos</a></li>
         </ul>
     </div>
-
-    <script>
-        // smooth scroll para os headings (simples)
-        document.querySelectorAll('.toc a').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href').substring(1);
-                const element = document.querySelector(`h2:contains('${targetId}')`);
-                if (element) element.scrollIntoView({ behavior: 'smooth' });
-            });
-        });
-        // extensão textual simples para contains
-        (function() {
-            const elements = document.querySelectorAll('h2');
-            const map = new Map();
-            elements.forEach(el => {
-                const text = el.innerText.replace(/[0-9. ]/g, '').trim();
-                map.set(text, el);
-            });
-            document.querySelectorAll('.toc a').forEach(a => {
-                const linkText = a.innerText.replace(/[^a-zA-ZÀ-ÿ]/g, '');
-                a.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    for(let [key, value] of map.entries()) {
-                        if(key.includes(linkText) || linkText.includes(key)) {
-                            value.scrollIntoView({ behavior: 'smooth' });
-                            break;
-                        }
-                    }
-                });
-            });
-        })();
-    </script>
 </body>
 </html>
